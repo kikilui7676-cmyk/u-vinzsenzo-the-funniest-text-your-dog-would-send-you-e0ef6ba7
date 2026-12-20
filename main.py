@@ -1,24 +1,29 @@
-#!/usr/bin/env python3
-"""The Funniest Text Your Dog Would Send You entry.
-
-Writes the dog's text to entry.txt in the output directory.
-"""
+"""Entry for the funniest text your dog would send you."""
 
 import os
+from pathlib import Path
 
-# Panicked lowercase texts: crime scene, frame-up, and an alibi that
-# confesses to a second crime. 133 characters, inside the 160 cap.
-LINE = "come home. the cat knocked your blue mug off the counter and is framing me. my alibi is airtight: i was asleep on your clean laundry."
+ENTRY = "this took me 3 hours to type with my nose. bring chicken."
+
+
+def output_dir():
+    raw = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return Path.cwd()
+
+
+def write_entry(directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "entry.txt"
+    with target.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(ENTRY)
+        handle.write("\n")
+    return target
 
 
 def main():
-    out_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR") or "").strip()
-    if not out_dir:
-        out_dir = "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+    write_entry(output_dir())
 
 
 if __name__ == "__main__":
